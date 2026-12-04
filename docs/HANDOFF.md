@@ -1,29 +1,33 @@
 # HANDOFF — 缶ログ・酒ログ
-更新：2026-11-05 JST
+更新：2026-12-04 JST
 引渡し元：Claude Code／次の担当：未指定
-編集状態：推移グラフを公開済み。iOS版はビルド1をアップロード済みで、グラフは未収録（審査は未申請）
+編集状態：バーコード改善の移植と、商品辞書の切り離し（月2回の自動収集・辞書だけの自動公開）を実装。未公開
 作業ルート：.（ローカル保存先は導入一覧を参照）
-Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
-HEAD：このコミット（origin と一致）。gh-pages：681cd36（版 2026-11-05-trend・辞書522件）
+Gitブランチ：claude/vigilant-albattani-kbmbov（開発ブランチ claude/canned-alcohol-app-review-jo7w7y の 831f761 から分岐）
+HEAD：このコミット。gh-pages：681cd36（版 2026-11-05-trend・辞書522件、変更なし）
 
 ## 現在の作業
-- 集計画面の推移グラフ（飲んだ分のグラフ化。残りの案は種類の内訳、飲み方の傾向）。
+- 開発ブランチへの取り込みと公開（アプリ本体＋gh-pages のワークフロー差し替え）は、ユーザーの確認待ち。
 ## 完了・未完了
-- 完了：`beer-core.js` に `trend`・`weekStart` を追加。棒の値は `aggregate` と同じ計算で、集計の数字と一致する。
-- 完了：集計画面に「推移」カード。今週・今月は日別、今年・全期間は月別（36か月を超えると年別）。本数・純アルコール・金額を切替。今日では非表示。棒を押すと値を表示、未選択時はいちばん多い棒を表示。
-- 完了：版 2026-11-05-trend（5か所）。log.html は index.html と同一内容に同期。外部ライブラリなし。
-- 完了（前回）：Bundle ID com.hijikilabo.kanlog、Team A56C7H79Z6、1.0（ビルド1）をアップロード。ITSAppUsesNonExemptEncryption=NO。
-- 既存：辞書522件公開済み。毎月のActionsは gh-pages 側。サントリーは手作業。
+- 完了：anlog-app 3cc07a7 の `beer-live-barcode.js`・`beer-camera-ui.js` をそのまま移植（移植前は同一内容と確認）。
+- 完了：辞書を `beer-save/beer-catalog.json` に変更（522件・内容は同じ）。`beer-catalog.js` は削除（ユーザー承認済み）。
+- 完了：`beer-save/kanlog-catalog.js` を追加。起動時に取得 → 失敗時は IndexedDB の前回分。iOS は公開中のWeb版から取得し、失敗時は保存分とアプリ内の確認日が新しいほう（ユーザー承認済み）。
+- 完了：辞書だけの更新では版番号を変えない＝「新しい版があります」は出ない。sw.js は辞書をネットワーク優先で保存。
+- 完了：版 2026-12-04-catalog（5か所）。log.html は index.html と同一。
+- 完了：`.github/workflows/update-catalog.yml`（開発ブランチ側が元）。1日・15日に収集し、変更時は開発ブランチへ直接コミット＋gh-pages へ辞書だけ反映（ユーザー承認済み）。件数減少・形式不正なら停止。
+- 未完了：PB の調査は検索結果までで、公式サイトのページ本文と robots.txt は未確認（この環境のネットワーク設定で接続不可）。
 ## 次の具体的作業
-1. iOS版へ入れるときはビルド番号を上げて再アーカイブ・アップロードする。
-2. 12/1 の自動実行の結果を確認する。
-3. App Store Connect でビルドの処理完了を確認し、TestFlight で実機のカメラ読み取りと新しい操作を確認する。審査の申請はユーザーの指示があるまでしない。
-## 変更ファイル・未コミット変更
-- コミット f99ffe2：推移グラフと版上げ。gh-pages 681cd36：同内容（Pages反映確認済み）
-- 未コミットなし
+1. iOS の取得先 `kanlog-catalog.js` の `PUBLISHED`（https://hijikilabo.github.io/sake-log/…）が実際の公開URLか確認する（未確認・推定）。
+2. 公開時は beer-save 一式に加え、`.github/workflows/update-catalog.yml` を gh-pages へ反映する。gh-pages に旧 `beer-catalog.js` が残っても害はない（削除は別途確認）。
+3. 公開後に Actions を手動実行し、gh-pages への辞書の反映と Pages の更新を確認する（GITHUB_TOKEN の push で Pages が更新されるかは未確認）。
+4. PB：トップバリュは商品URLとページにJANが載る（検索結果で確認）。robots.txt とページ構造の確認が次。
+## 変更ファイル
+- beer-save：beer-live-barcode.js、beer-camera-ui.js、kanlog-catalog.js（新規）、beer-catalog.json（旧 .js）、kanlog-app.js、index.html、log.html、sw.js、kanlog-maintenance.js、kanlog-release.json
+- tools/catalog：update_catalog.py、sources/kirin.py、README.md／ios：README.md、KanLog/BundleSchemeHandler.swift／.github/workflows/update-catalog.yml
 ## 検証
-- 今回（Node）：今週・今月・今年・全期間で、棒の合計が `aggregate` の本数・純アルコール・金額・未確認数と一致。
-- 今回（Web・スマホ幅・試験データ）：期間ごとの棒の数と目盛り、切替、棒のタップ、今日で非表示、本数だけの記録の表示、はみ出しなしを確認。マウス移動とフォーカスは合成イベントで確認（実機の操作は未確認）。
-- 既存：照合テスト10件全OK、Actions手動実行成功。アップロードは Upload succeeded まで確認、ビルドの処理完了は未確認。カメラ読み取りは未確認（実機のみ）。
+- 今回（Node）：読み込み処理11件OK（Web通信あり・なし・保存なし・壊れた辞書・404・iOS の各順番）。収集スクリプトの読み書きは往復で同一、キリンの既存番号134件は変更前と同数。
+- 今回（Web・Chromium・スマホ幅）：522件表示、JAN 4901004006714→アサヒスーパードライ、お知らせ非表示、サーバー停止後と辞書だけ取得失敗時も522件。
+- 今回（手元の複製）：ワークフローの公開前チェック・開発ブランチへのコミット・辞書だけの gh-pages 反映・同内容で何もしない・件数減少で停止を確認。GitHub 上での実行は未実施。
+- 未実施：実機のカメラ読み取り、iOS での辞書取得。移植元の合成テスト（20場面）はこのリポジトリにないため未実施。
 ## 必要な参照先
 - `tools/catalog/README.md`、`ios/README.md` の関連節。
