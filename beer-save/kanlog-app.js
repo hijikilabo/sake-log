@@ -46,7 +46,7 @@
   let historyLimit=HISTORY_PAGE,sessionLimit=SESSION_PAGE;
   // A second "+1" soon after the last can asks for one more tap, so a double
   // tap or pocket press does not silently record extra cans.
-  const RAPID_ADD_MS=60000,CONFIRM_WINDOW_MS=5000,CONFIRM_DELAY_MS=400,IDLE_SESSION_MS=6*3600000;
+  const RAPID_ADD_MS=60000,CONFIRM_WINDOW_MS=5000,CONFIRM_DELAY_MS=400,IDLE_SESSION_MS=3600000;
   let confirmAddFrom=0,confirmAddUntil=0;
   function renderFeedback(){
     const slot=$(currentView==='home'?'homeFeedbackSlot':'globalFeedbackSlot');
@@ -248,7 +248,18 @@
       $('sessionReminderText').textContent=overnight?'前回の飲酒が終了未記録です。':'最後の1本から'+Math.floor((Date.now()-lastAt)/3600000)+'時間たちました。飲酒は終わりましたか？';
       $('finishAtLast').textContent='最後の1本の時刻（'+stamp(new Date(lastAt).toISOString(),overnight)+'）で終える';
     }
+    syncReminder(active?lastAt+IDLE_SESSION_MS:null);
     renderFeedback();
+  }
+  // The iOS app turns this into a local notification an hour after the last can
+  // (ios/KanLog/WebViewController.swift). The web version has no way to notify
+  // while closed, so it relies on the home-screen notice above.
+  let reminderAt;
+  function syncReminder(at){
+    const bridge=window.webkit?.messageHandlers?.kanlogReminder;
+    if(!bridge||at===reminderAt)return;
+    reminderAt=at;
+    try{bridge.postMessage({at});}catch(_){}
   }
   function renderHistory(){
     const missing=state.drinks.filter(d=>d.purchasePriceYen===null).length;
