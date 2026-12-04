@@ -15,12 +15,12 @@ HEAD：このコミット。gh-pages：681cd36（版 2026-11-05-trend・辞書52
 - 完了：辞書だけの更新では版番号を変えない＝「新しい版があります」は出ない。sw.js は辞書をネットワーク優先で保存。
 - 完了：版 2026-12-04-catalog（5か所）。log.html は index.html と同一。
 - 完了：`.github/workflows/update-catalog.yml`（開発ブランチ側が元）。1日・15日に収集し、変更時は開発ブランチへ直接コミット＋gh-pages へ辞書だけ反映（ユーザー承認済み）。件数減少・形式不正なら停止。
-- 未完了：PB の調査は検索結果までで、公式サイトのページ本文と robots.txt は未確認（この環境のネットワーク設定で接続不可）。
+- 完了（調査）：PB。トップバリュは自動収集できる見込み（robots.txt は特定のbotのみ拒否、一覧にJAN、詳細に規格・JAN・kcal・純アルコール量g。度数%は載らず g÷(mL×0.8) で計算が必要。お酒類212件・ビール類30件、単品の缶は推定70件前後）。セブンプレミアムはJAN・度数なし（画像名がJANらしいのは推測）、ファミマは度数ありJANなし→自動収集は不可。ローソン・西友は未確認。
 ## 次の具体的作業
-1. iOS の取得先 `kanlog-catalog.js` の `PUBLISHED`（https://hijikilabo.github.io/sake-log/…）が実際の公開URLか確認する（未確認・推定）。
+1. トップバリュの収集処理（`tools/catalog/sources/topvalu.py`）を作るか、ユーザーの判断待ち。ケース・6缶パックのJANは単品と別。
 2. 公開時は beer-save 一式に加え、`.github/workflows/update-catalog.yml` を gh-pages へ反映する。gh-pages に旧 `beer-catalog.js` が残っても害はない（削除は別途確認）。
 3. 公開後に Actions を手動実行し、gh-pages への辞書の反映と Pages の更新を確認する（GITHUB_TOKEN の push で Pages が更新されるかは未確認）。
-4. PB：トップバリュは商品URLとページにJANが載る（検索結果で確認）。robots.txt とページ構造の確認が次。
+4. 確認済み：iOS の取得先 https://hijikilabo.github.io/sake-log/ は200で、access-control-allow-origin: * 。
 ## 変更ファイル
 - beer-save：beer-live-barcode.js、beer-camera-ui.js、kanlog-catalog.js（新規）、beer-catalog.json（旧 .js）、kanlog-app.js、index.html、log.html、sw.js、kanlog-maintenance.js、kanlog-release.json
 - tools/catalog：update_catalog.py、sources/kirin.py、README.md／ios：README.md、KanLog/BundleSchemeHandler.swift／.github/workflows/update-catalog.yml
