@@ -1,13 +1,13 @@
 # HANDOFF — 缶ログ・酒ログ
 更新：2026-12-04 JST（自動収集の初回後）
 引渡し元：Claude Code／次の担当：未指定
-編集状態：飲酒終了の確認（最後の1本から1時間）を実装、未公開。公開中は版 2026-12-04-catalog
+編集状態：飲酒終了の確認（最後の1本から1時間）を公開済み（版 2026-12-04-reminder）。iOS のビルドと実機の通知は未確認
 作業ルート：.（ローカル保存先は導入一覧を参照）
-Gitブランチ：claude/vigilant-albattani-kbmbov（開発ブランチ 7d0e9d8 から分岐）
-HEAD：このコミット。gh-pages：520b747（版 2026-12-04-catalog・辞書599件、自動収集で辞書だけ反映。旧 beer-catalog.js は残置）
+Gitブランチ：claude/canned-alcohol-app-review-jo7w7y（作業ブランチ claude/vigilant-albattani-kbmbov から早送りで取り込み）
+HEAD：このコミット。gh-pages：addbb70（版 2026-12-04-reminder・辞書599件。旧 beer-catalog.js は残置）
 
 ## 現在の作業
-- 飲酒終了の確認：Web版はホームの表示を6時間→1時間、iOS版は1時間後のローカル通知（1回、缶追加で付け替え、終了で取り消し）。版 2026-12-04-reminder。コミット・公開はユーザー確認待ち。
+- 飲酒終了の確認：Web版はホームの表示を6時間→1時間、iOS版は1時間後のローカル通知（1回、缶追加で付け替え、終了で取り消し）。公開済み。
 ## 完了・未完了
 - 完了：anlog-app 3cc07a7 の `beer-live-barcode.js`・`beer-camera-ui.js` をそのまま移植（移植前は同一内容と確認）。
 - 完了：辞書を `beer-save/beer-catalog.json` に変更（522件・内容は同じ）。`beer-catalog.js` は削除（ユーザー承認済み）。
@@ -19,6 +19,7 @@ HEAD：このコミット。gh-pages：520b747（版 2026-12-04-catalog・辞書
 - 完了：`tools/catalog/sources/topvalu.py` を追加し、収集対象に追加（ユーザー指示）。度数は純アルコール量から計算。試し実行（--dry-run）で単品の缶69件、エラー0件。辞書はまだ書き換えていない。
 - 完了：`kanlog-app.js` の `syncReminder` が通知時刻を iOS へ送る（`window.webkit.messageHandlers.kanlogReminder`）。`ios/KanLog/WebViewController.swift` に `FinishReminder`（UNUserNotificationCenter）。Swift はこの環境でビルド未確認。
 ## 次の具体的作業
+0. Mac で開発ブランチを git pull し、Xcode でビルド・実機確認（通知の許可、1時間後の通知、缶追加で付け替え、終了で取り消し）。ビルドできなければエラーを見て直す。
 1. 12/15 の定期実行の結果を確認する（Actions「Update barcode catalog」）。
 2. 実機で、カメラの読み取り（縦向き・斜め・暗所）と iOS 版の辞書取得を確認する。iOS 版へ入れるときはビルド番号を上げて再アーカイブする。
 3. gh-pages の旧 beer-catalog.js は、前の版の利用者がいなくなった頃に削除してよいか確認する。
