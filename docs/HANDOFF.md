@@ -1,13 +1,13 @@
 # HANDOFF — 缶ログ・酒ログ
 更新：2026-12-04 JST
 引渡し元：Claude Code／次の担当：未指定
-編集状態：バーコード改善の移植と、商品辞書の切り離し（月2回の自動収集・辞書だけの自動公開）を実装。未公開
+編集状態：バーコード改善・辞書の切り離し・月2回の自動収集（トップバリュ追加）を公開済み（版 2026-12-04-catalog）
 作業ルート：.（ローカル保存先は導入一覧を参照）
-Gitブランチ：claude/vigilant-albattani-kbmbov（開発ブランチ claude/canned-alcohol-app-review-jo7w7y の 831f761 から分岐）
-HEAD：このコミット。gh-pages：681cd36（版 2026-11-05-trend・辞書522件、変更なし）
+Gitブランチ：claude/canned-alcohol-app-review-jo7w7y（作業ブランチ claude/vigilant-albattani-kbmbov から早送りで取り込み）
+HEAD：このコミット。gh-pages：7ca9e56（版 2026-12-04-catalog・辞書522件。旧 beer-catalog.js は前の版の人のため残置）
 
 ## 現在の作業
-- 開発ブランチへの取り込みと公開（アプリ本体＋gh-pages のワークフロー差し替え）は、ユーザーの確認待ち。
+- 公開済み。自動収集の初回（手動実行または 12/15 の定期実行）の結果確認待ち。
 ## 完了・未完了
 - 完了：anlog-app 3cc07a7 の `beer-live-barcode.js`・`beer-camera-ui.js` をそのまま移植（移植前は同一内容と確認）。
 - 完了：辞書を `beer-save/beer-catalog.json` に変更（522件・内容は同じ）。`beer-catalog.js` は削除（ユーザー承認済み）。
@@ -18,16 +18,16 @@ HEAD：このコミット。gh-pages：681cd36（版 2026-11-05-trend・辞書52
 - 完了（調査）：PB。トップバリュは自動収集できる見込み（robots.txt は特定のbotのみ拒否、一覧にJAN、詳細に規格・JAN・kcal・純アルコール量g。度数%は載らず g÷(mL×0.8) で計算が必要。お酒類212件・ビール類30件、単品の缶は推定70件前後）。セブンプレミアムはJAN・度数なし（画像名がJANらしいのは推測）、ファミマは度数ありJANなし→自動収集は不可。ローソン・西友は未確認。
 - 完了：`tools/catalog/sources/topvalu.py` を追加し、収集対象に追加（ユーザー指示）。度数は純アルコール量から計算。試し実行（--dry-run）で単品の缶69件、エラー0件。辞書はまだ書き換えていない。
 ## 次の具体的作業
-1. トップバリュの69件を今の辞書に入れるか（手で実行するか、公開後の自動収集に任せるか）はユーザーの判断待ち。
-2. 公開時は beer-save 一式に加え、`.github/workflows/update-catalog.yml` を gh-pages へ反映する。gh-pages に旧 `beer-catalog.js` が残っても害はない（削除は別途確認）。
-3. 公開後に Actions を手動実行し、gh-pages への辞書の反映と Pages の更新を確認する（GITHUB_TOKEN の push で Pages が更新されるかは未確認）。
-4. 確認済み：iOS の取得先 https://hijikilabo.github.io/sake-log/ は200で、access-control-allow-origin: * 。
+1. Actions「Update barcode catalog」を実行し、開発ブランチへのコミットと gh-pages への辞書だけの反映（トップバリュ69件ほか）を確認する。GITHUB_TOKEN の push で Pages が更新されるかは未確認。
+2. 実機で、カメラの読み取り（縦向き・斜め・暗所）と iOS 版の辞書取得を確認する。iOS 版へ入れるときはビルド番号を上げて再アーカイブする。
+3. gh-pages の旧 beer-catalog.js は、前の版の利用者がいなくなった頃に削除してよいか確認する。
 ## 変更ファイル
 - beer-save：beer-live-barcode.js、beer-camera-ui.js、kanlog-catalog.js（新規）、beer-catalog.json（旧 .js）、kanlog-app.js、index.html、log.html、sw.js、kanlog-maintenance.js、kanlog-release.json
 - tools/catalog：update_catalog.py、sources/kirin.py、README.md／ios：README.md、KanLog/BundleSchemeHandler.swift／.github/workflows/update-catalog.yml
 ## 検証
 - 今回（Node）：読み込み処理11件OK（Web通信あり・なし・保存なし・壊れた辞書・404・iOS の各順番）。収集スクリプトの読み書きは往復で同一、キリンの既存番号134件は変更前と同数。
 - 今回（Web・Chromium・スマホ幅）：522件表示、JAN 4901004006714→アサヒスーパードライ、お知らせ非表示、サーバー停止後と辞書だけ取得失敗時も522件。
+- 今回（公開後・Chromium）：公開版で版 2026-12-04-catalog、辞書は beer-catalog.json から522件、JAN照合OK、お知らせ非表示、エラーなし。beer-catalog.json は access-control-allow-origin: * 。
 - 今回（手元の複製）：ワークフローの公開前チェック・開発ブランチへのコミット・辞書だけの gh-pages 反映・同内容で何もしない・件数減少で停止を確認。GitHub 上での実行は未実施。
 - 未実施：実機のカメラ読み取り、iOS での辞書取得。移植元の合成テスト（20場面）はこのリポジトリにないため未実施。
 ## 必要な参照先
