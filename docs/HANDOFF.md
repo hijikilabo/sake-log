@@ -16,8 +16,9 @@ HEAD：このコミット。gh-pages：681cd36（版 2026-11-05-trend・辞書52
 - 完了：版 2026-12-04-catalog（5か所）。log.html は index.html と同一。
 - 完了：`.github/workflows/update-catalog.yml`（開発ブランチ側が元）。1日・15日に収集し、変更時は開発ブランチへ直接コミット＋gh-pages へ辞書だけ反映（ユーザー承認済み）。件数減少・形式不正なら停止。
 - 完了（調査）：PB。トップバリュは自動収集できる見込み（robots.txt は特定のbotのみ拒否、一覧にJAN、詳細に規格・JAN・kcal・純アルコール量g。度数%は載らず g÷(mL×0.8) で計算が必要。お酒類212件・ビール類30件、単品の缶は推定70件前後）。セブンプレミアムはJAN・度数なし（画像名がJANらしいのは推測）、ファミマは度数ありJANなし→自動収集は不可。ローソン・西友は未確認。
+- 完了：`tools/catalog/sources/topvalu.py` を追加し、収集対象に追加（ユーザー指示）。度数は純アルコール量から計算。試し実行（--dry-run）で単品の缶69件、エラー0件。辞書はまだ書き換えていない。
 ## 次の具体的作業
-1. トップバリュの収集処理（`tools/catalog/sources/topvalu.py`）を作るか、ユーザーの判断待ち。ケース・6缶パックのJANは単品と別。
+1. トップバリュの69件を今の辞書に入れるか（手で実行するか、公開後の自動収集に任せるか）はユーザーの判断待ち。
 2. 公開時は beer-save 一式に加え、`.github/workflows/update-catalog.yml` を gh-pages へ反映する。gh-pages に旧 `beer-catalog.js` が残っても害はない（削除は別途確認）。
 3. 公開後に Actions を手動実行し、gh-pages への辞書の反映と Pages の更新を確認する（GITHUB_TOKEN の push で Pages が更新されるかは未確認）。
 4. 確認済み：iOS の取得先 https://hijikilabo.github.io/sake-log/ は200で、access-control-allow-origin: * 。

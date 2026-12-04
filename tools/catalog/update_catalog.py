@@ -33,7 +33,7 @@ from common import Blocked, Fetcher, tidy_number  # noqa: E402
 
 REPO = HERE.parent.parent
 CATALOG = REPO / "beer-save" / "beer-catalog.json"
-SOURCES = ["asahi", "kirin", "takara"]
+SOURCES = ["asahi", "kirin", "takara", "topvalu"]
 # Runs only with --only: it checks official facts but can add nothing, as the site has no JANs.
 OPTIONAL = ["sapporo"]
 # Sources whose data cannot be collected automatically; their entries are kept as they are.
