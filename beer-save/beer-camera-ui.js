@@ -9,7 +9,7 @@
     // Recognition is advisory. Product registration and drinking are separate.
     return {janCode:jan,candidates:plan.candidates,requiresConfirmation:plan.conflict,reviewReason:plan.reviewReason};
   }
-  function create({getState,onReview,catalog=[]}){
+  function create({getState,onReview,catalog=[],getCatalog=()=>catalog}){
     const $=id=>document.getElementById(id),dialog=$('beerLiveDialog');
     let token=0,pending=null,selected=null;
     const scanner=window.BeerLiveBarcode.create({video:$('beerLiveVideo'),preview:$('beerLivePreview'),
@@ -20,7 +20,7 @@
     function close(){token++;scanner.stop();clear();if(dialog.open)dialog.close();$('beerLivePreview').width=1;$('beerLivePreview').height=1;}
     function detected(code){
       try{
-        pending=lookup(code,getState().products.filter(p=>!p.archived),catalog);selected=pending.candidates.length===1?pending.candidates[0]:null;
+        pending=lookup(code,getState().products.filter(p=>!p.archived),getCatalog()||[]);selected=pending.candidates.length===1?pending.candidates[0]:null;
         $('beerLiveResult').hidden=false;$('beerLiveStatus').textContent='バーコードを読み取りました';$('beerLiveCode').textContent='JAN '+pending.janCode;
         $('beerLiveChoices').replaceChildren();
         if(selected){showProduct(selected);}else{

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh beer-save/beer-catalog.js from manufacturers' official pages.
+"""Refresh beer-save/beer-catalog.json from manufacturers' official pages.
 
 Usage (from the repository root):
     python3 tools/catalog/update_catalog.py              # all sources, write the file
@@ -32,11 +32,7 @@ sys.path.insert(0, str(HERE))
 from common import Blocked, Fetcher, tidy_number  # noqa: E402
 
 REPO = HERE.parent.parent
-CATALOG = REPO / "beer-save" / "beer-catalog.js"
-HEADER = "/* Public product facts; automatic collection never writes user records. */\n"
-WRAP_START = ("(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();"
-              "else root.BeerCatalog=factory();})(typeof window!=='undefined'?window:this,function(){return Object.freeze(")
-WRAP_END = ");});\n"
+CATALOG = REPO / "beer-save" / "beer-catalog.json"
 SOURCES = ["asahi", "kirin", "takara"]
 # Runs only with --only: it checks official facts but can add nothing, as the site has no JANs.
 OPTIONAL = ["sapporo"]
@@ -55,16 +51,12 @@ FACTS = SPEC + DESCRIPTIVE
 
 
 def load_catalog(path=CATALOG):
-    text = path.read_text(encoding="utf-8")
-    start = text.index("Object.freeze(") + len("Object.freeze(")
-    end = text.rindex(WRAP_END.strip())
-    return json.loads(text[start:end])
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write_catalog(catalog, path=CATALOG):
-    # "<" is escaped so the data can never close a <script> element.
-    body = json.dumps(catalog, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    path.write_text(HEADER + WRAP_START + body + WRAP_END, encoding="utf-8")
+    # Plain JSON, fetched by the app at start-up (beer-save/kanlog-catalog.js).
+    path.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def run_sources(names, fetcher):

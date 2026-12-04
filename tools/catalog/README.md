@@ -1,6 +1,7 @@
 # 商品辞書（バーコード）の更新
 
-`beer-save/beer-catalog.js` は、バーコードを読んだときに銘柄・容量・度数を出すための辞書です。
+`beer-save/beer-catalog.json` は、バーコードを読んだときに銘柄・容量・度数を出すための辞書です。
+アプリ本体とは別のデータファイルで、アプリが起動するたびに取りに行きます（`beer-save/kanlog-catalog.js`）。
 このフォルダのスクリプトで、各メーカーの公式サイトから集め直して更新します。
 
 ## 実行のしかた
@@ -27,14 +28,19 @@ python3 tools/catalog/update_catalog.py
 
 全メーカーで数十分かかります。サイトに負担をかけないよう、同じサイトへのアクセスは1.5秒以上あけています。
 
-## 毎月の自動実行（GitHub Actions）
+## 月2回の自動実行と辞書の自動公開（GitHub Actions）
 
-毎月1日の9時（日本時間）に、GitHub Actions がこのスクリプトを実行します。商品の追加や値の変更があったときだけ、開発ブランチ向けのPR（商品辞書の更新）を作ります。
+毎月1日と15日の9時（日本時間）に、GitHub Actions がこのスクリプトを実行します。商品の追加や値の変更があったときだけ、次の2つを自動で行います。
 
-- ワークフローのファイルは **gh-pages ブランチ**の `.github/workflows/update-catalog.yml` にあります。GitHub の毎月の自動実行は既定ブランチ（このリポジトリでは gh-pages）にあるファイルでしか動かないためです
+1. 開発ブランチに `beer-save/beer-catalog.json` を直接コミットする
+2. gh-pages に `beer-save/beer-catalog.json` **だけ**を反映する（辞書データだけの公開）
+
+- アプリ本体（HTML・JS など）は自動では公開しません。アプリ本体の公開は、これまでどおり毎回確認してから行います
+- 公開の前に、辞書が読めること・商品が1件以上あること・件数が前回より減っていないことを確かめ、満たさないときは止まります（収集処理は商品を消さないため、減るのは異常です）
+- gh-pages にまだ `beer-save/kanlog-catalog.js`（辞書を取りに行く版のアプリ）がないときは、辞書を公開せずに警告を出します
+- ワークフローの実体は **gh-pages ブランチ**の `.github/workflows/update-catalog.yml` です。GitHub の定期実行は既定ブランチ（このリポジトリでは gh-pages）にあるファイルでしか動かないためです。開発ブランチの同じパスにあるファイルが元で、アプリ本体を公開するときに gh-pages へ一緒に反映します
 - GitHub の Actions 画面で「Update barcode catalog」→「Run workflow」を押せば、すぐに実行することもできます
-- PR をマージしても公開はされません。公開（gh-pages への反映）は別に行います
-- リポジトリ設定の「Allow GitHub Actions to create and approve pull requests」が有効になっている必要があります
+- 結果の要約は、実行ごとの画面（Summary）に出ます
 
 新商品の発売が多い時期（春・秋）は、手で実行してもかまいません。
 
@@ -72,17 +78,29 @@ python3 tools/catalog/update_catalog.py
 
 商品一覧にも新商品の帯にも出ず、古い番号を使い回す季節限定品は、見つからないことがあります。
 
-## 更新したあと
+## 手で更新したあと
 
-1. `git diff --stat` で、`beer-save/beer-catalog.js` だけが変わっていることを確認する
+1. `git diff --stat` で、`beer-save/beer-catalog.json` だけが変わっていることを確認する
 2. 追加された商品を何件か、公式ページと見比べる
 3. アプリで「設定 → 商品辞書について」の件数と確認日が変わったことを確認する
 4. コミットする。公開（gh-pages への反映）は別途確認してから行う
 
-Web 版は、公開後に次に開いたときから新しい辞書を使います（ブラウザのキャッシュにより最大10分ほど遅れることがあります）。アプリの JS を変えたときは、必ず版番号も上げてください。読み込み URL の `?v=` が同じだと、ブラウザが古い JS を使い続けます。版番号は、`beer-save/index.html`・`beer-save/log.html` の `?v=`、`beer-save/sw.js` の `CACHE`、`beer-save/kanlog-maintenance.js` の `VERSION`、`beer-save/kanlog-release.json` の5か所をそろえて上げます（ホームの「新しい版」のお知らせもこれで出ます）。iOS 版は辞書をアプリ内に持つため、アプリを作り直して配布する必要があります。
+辞書だけを変えたときは、版番号を上げません。版番号を上げると、ホームに「新しい版があります」のお知らせが出てしまいます。辞書は版番号と関係なく、次に開いたときに新しいものが使われます（アプリは毎回サーバーに更新を確かめて取りに行きます）。
+
+アプリの JS を変えたときは、必ず版番号も上げてください。読み込み URL の `?v=` が同じだと、ブラウザが古い JS を使い続けます。版番号は、`beer-save/index.html`・`beer-save/log.html` の `?v=`、`beer-save/sw.js` の `CACHE`、`beer-save/kanlog-maintenance.js` の `VERSION`、`beer-save/kanlog-release.json` の5か所をそろえて上げます（ホームの「新しい版」のお知らせもこれで出ます）。
+
+## アプリが辞書を取りに行く順番
+
+| 順番 | Web版 | iOS版 |
+|---|---|---|
+| 1 | 同じ場所の `beer-catalog.json`（通信できないときは sw.js の保存分） | 公開中のWeb版の `beer-catalog.json`（`kanlog-catalog.js` の `PUBLISHED`） |
+| 2 | 端末に保存した前回分（IndexedDB） | 端末に保存した前回分とアプリ内の辞書の、確認日が新しいほう |
+
+取得できた辞書は端末に保存し、次に通信できないときに使います。中身が壊れている・空の辞書は使わず、保存分も上書きしません。辞書がまったくないときも、手動での商品登録は使えます。取りに行くのはファイルだけで、読み取ったJANを外へ送ることはありません。
 
 ## ファイル
 
 - `update_catalog.py` … 全体の流れ（収集 → 統合 → 書き出し）
+- `../../.github/workflows/update-catalog.yml` … 月2回の自動実行と辞書だけの公開（gh-pages に反映して使う）
 - `common.py` … ページ取得（robots.txt の確認・間隔あけ）と共通の処理
 - `sources/*.py` … メーカーごとの読み取り処理。サイトの作りが変わったら、ここを直す

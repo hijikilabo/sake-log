@@ -19,7 +19,7 @@ JavaScript age gate, so they are not used. Instead:
    (6-packs, 500ml, 250ml...) have neighbouring codes, so the collector walks
    up and down from each can seed while the product name stays in the same
    family.
-4. Codes already referenced by beer-save/beer-catalog.js are added as extra
+4. Codes already referenced by beer-save/beer-catalog.json are added as extra
    seeds so older or seasonal items are re-checked too.
 5. https://products.kirin.co.jp/parts/products.php (the "new products" strip
    of www.kirin.co.jp) adds the codes of the newest items.
@@ -65,7 +65,7 @@ DETAIL_URL = "https://outer1.kirin.co.jp/kirin/detail/{code}"
 # Brand cans are scanned for siblings; for the bottle-heavy menus only the
 # listed code itself is checked unless it turns out to be a can.
 MENUS = ["beer", "craftbeer", "rtd", "whisky_brandy", "shochu", "umeshu", "spirits_liqueur", "wine"]
-EXISTING_CATALOG = Path(__file__).resolve().parents[3] / "beer-save" / "beer-catalog.js"
+EXISTING_CATALOG = Path(__file__).resolve().parents[3] / "beer-save" / "beer-catalog.json"
 
 SCAN_LIMIT = 6        # max distance from a seed code
 SCAN_MISSES = 1       # tolerated non-family / missing codes in a row
