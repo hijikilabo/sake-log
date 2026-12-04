@@ -11,7 +11,7 @@
   }
   function create({getState,onReview,catalog=[]}){
     const $=id=>document.getElementById(id),dialog=$('beerLiveDialog');
-    let token=0,pending=null,selected=null,library=null;
+    let token=0,pending=null,selected=null;
     const scanner=window.BeerLiveBarcode.create({video:$('beerLiveVideo'),preview:$('beerLivePreview'),
       onState(kind,message){$('beerLiveStatus').textContent=message;$('beerLiveViewport').dataset.state=kind;$('beerLiveVideo').hidden=kind==='detected';$('beerLivePreview').hidden=kind!=='detected';},
       onDetected:detected});
@@ -43,20 +43,16 @@
     dialog.addEventListener('close',()=>{token++;scanner.stop();clear();});
     $('beerLiveConfirm').onclick=()=>{if(!pending||(pending.candidates.length>1&&!selected))return;const value=selected?{...selected,janCode:pending.janCode}:{janCode:pending.janCode};const note=pending.reviewReason;close();onReview(value,note);};
     $('barcodeManual').onclick=()=>{close();onReview({},'JANコードを手入力して照合できます。');};
-    async function loadLibrary(){
-      if(window.ZXingBrowser)return;
-      if(!library)library=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL('./vendor/zxing-browser-0.2.1.min.js',document.baseURI).href;s.onload=resolve;s.onerror=()=>{library=null;s.remove();reject(Error('読み取り機能を準備できませんでした'));};document.head.append(s);});
-      await library;
-    }
     $('barcodeFile').onchange=async()=>{
       const file=$('barcodeFile').files[0];$('barcodeFile').value='';if(!file)return;
       token++;const current=token;scanner.stop();clear();let url=null;
       try{
         if(!file.type.startsWith('image/')||file.size>12*1024*1024)throw Error('12MB以下のバーコード画像を選んでください');
-        $('beerLiveStatus').textContent='バーコードを読み取っています';await loadLibrary();if(current!==token)return;
-        url=URL.createObjectURL(file);const reader=new window.ZXingBrowser.BrowserMultiFormatReader();
-        const result=await reader.decodeFromImageUrl(url);if(current!==token)return;detected(result.getText());
-      }catch(e){if(current===token)error(Error('バーコードを読み取れませんでした。数字を手入力できます。'));}
+        $('beerLiveStatus').textContent='バーコードを読み取っています';
+        url=URL.createObjectURL(file);const image=new Image();image.src=url;await image.decode();if(current!==token)return;
+        const code=await window.BeerLiveBarcode.decodeImage(image);if(current!==token)return;
+        if(!code)throw Error('not found');detected(code);
+      }catch(e){if(current===token)error(Error('バーコードを読み取れませんでした。バーコードを大きめに、反射を避けて撮るか、数字を手入力できます。'));}
       finally{if(url)URL.revokeObjectURL(url);}
     };
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')close();});
